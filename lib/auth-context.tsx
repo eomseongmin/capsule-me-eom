@@ -17,6 +17,7 @@ import {
   signOut,
   type User,
 } from "firebase/auth";
+import { trackEvent } from "@/lib/analytics";
 import { auth, googleProvider } from "@/lib/firebase";
 
 type AuthContextValue = {
@@ -55,6 +56,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       signInWithGoogle: async () => {
         try {
           await signInWithPopup(auth, googleProvider);
+          trackEvent("login", { method: "google" });
         } catch (error) {
           if (
             error instanceof FirebaseError &&

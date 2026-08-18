@@ -1,4 +1,5 @@
 import { addDoc, collection, serverTimestamp, Timestamp } from "firebase/firestore";
+import { trackEvent } from "@/lib/analytics";
 import { parseCapsuleMood, type CapsuleMood } from "@/lib/capsule-mood";
 import { db } from "@/lib/firebase";
 import type { CapsuleWeather } from "@/lib/kma";
@@ -104,6 +105,12 @@ export async function createCapsule(input: {
     createdAt: serverTimestamp(),
     weather,
     mood,
+  });
+
+  trackEvent("capsule_created", {
+    photo_count: photoUrls.length,
+    has_weather: Boolean(weather),
+    has_mood: Boolean(mood),
   });
 
   return {
