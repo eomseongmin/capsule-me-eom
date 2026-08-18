@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
+import { GoogleSignInModal } from "@/components/google-sign-in-modal";
 import { useAuth } from "@/lib/auth-context";
 
 const links = [
@@ -12,10 +14,12 @@ const links = [
 
 export function SiteNav() {
   const pathname = usePathname();
+  const router = useRouter();
   const { user, logout } = useAuth();
+  const [loginOpen, setLoginOpen] = useState(false);
 
   return (
-    <header className="border-b border-slate-200/70 bg-white/70 backdrop-blur-md">
+    <header className="sticky top-0 z-30 border-b border-white/30 bg-white/35 backdrop-blur-md">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-6 py-4">
         <Link href="/" className="text-lg font-semibold tracking-tight text-slate-800">
           캡슐 미
@@ -54,12 +58,28 @@ export function SiteNav() {
               로그아웃
             </button>
           ) : (
-            <Link href="/" className="hover:text-slate-600">
+            <button
+              type="button"
+              onClick={() => setLoginOpen(true)}
+              className="hover:text-slate-600"
+            >
               로그인
-            </Link>
+            </button>
           )}
         </div>
       </div>
+
+      <GoogleSignInModal
+        open={loginOpen}
+        title="다시 오신 것을 환영해요"
+        description="로그인하면 내가 묻은 캡슐을 보관함에서 볼 수 있어요."
+        onClose={() => setLoginOpen(false)}
+        closeLabel="닫기"
+        onSignedIn={() => {
+          setLoginOpen(false);
+          router.push("/dashboard");
+        }}
+      />
     </header>
   );
 }
