@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="ko"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-gradient-to-b from-sky-50 via-rose-50/40 to-stone-100 text-slate-800">
+      <body className="flex min-h-full flex-col bg-slate-900 text-slate-800">
         <AuthProvider>
           <SiteNav />
           {children}

@@ -1,4 +1,8 @@
 import type { Timestamp } from "firebase/firestore";
+import type { CapsuleWeather } from "@/lib/kma";
+import type { CapsuleMood } from "@/lib/capsule-mood";
+
+export type { CapsuleWeather };
 
 export type Capsule = {
   id: string;
@@ -10,6 +14,8 @@ export type Capsule = {
   photoPaths: string[];
   photoCount: number;
   createdAt: Date | null;
+  weather: CapsuleWeather | null;
+  mood: CapsuleMood | null;
 };
 
 export function toDate(value: Timestamp | Date | string | null | undefined) {
@@ -54,6 +60,21 @@ export function remainingLabel(openAt: Date, now = new Date()) {
 
   const days = Math.ceil(hours / 24);
   return `${days}일 남음`;
+}
+
+export function ddayLift(openAt: Date, now = new Date()) {
+  const days = (openAt.getTime() - now.getTime()) / 86_400_000;
+  if (days <= 0) return 1;
+  return 1 / (1 + days / 18);
+}
+
+export function hashString(input: string) {
+  let hash = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
 }
 
 export function countdownParts(openAt: Date, now = new Date()) {

@@ -17,3 +17,117 @@ body {
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
 }
+
+@keyframes float-y {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes rain-fall {
+  0% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(110vh);
+    opacity: 0.2;
+  }
+}
+
+@keyframes snow-fall {
+  0% {
+    transform: translate3d(0, -10vh, 0);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(18px, 110vh, 0);
+    opacity: 0.2;
+  }
+}
+
+@keyframes cloud-drift {
+  0% {
+    transform: translateX(-30vw);
+  }
+  100% {
+    transform: translateX(120vw);
+  }
+}
+
+@keyframes sun-pulse {
+  0%,
+  100% {
+    transform: translateX(-50%) scale(1);
+    opacity: 0.7;
+  }
+  50% {
+    transform: translateX(-50%) scale(1.12);
+    opacity: 1;
+  }
+}
+
+@keyframes lightning-flash {
+  0%,
+  88%,
+  100% {
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.55;
+  }
+  92% {
+    opacity: 0.1;
+  }
+  94% {
+    opacity: 0.7;
+  }
+}
+
+.rain-drop {
+  animation: rain-fall linear infinite;
+}
+
+.snow-flake {
+  animation: snow-fall linear infinite;
+}
+
+.cloud {
+  animation: cloud-drift linear infinite;
+}
+
+.sun-core {
+  animation: sun-pulse 6s ease-in-out infinite;
+}
+
+.sun-rays {
+  background: radial-gradient(circle, rgba(253, 224, 71, 0.55) 0%, transparent 68%);
+  animation: sun-pulse 8s ease-in-out infinite;
+}
+
+.lightning {
+  background: rgba(248, 250, 252, 0.7);
+  animation: lightning-flash 7s linear infinite;
+}
+
+.capsule-float {
+  animation: float-y 5.5s ease-in-out infinite;
+}
+
+.capsule-float:active {
+  animation: none;
+}
+
+.capsule-liquid {
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.18));
+}

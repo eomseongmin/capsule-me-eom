@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { doc, getDoc, type Timestamp } from "firebase/firestore";
+import { CapsuleVisual } from "@/components/capsule-visual";
+import { BuriedWeather } from "@/components/live-weather";
+import { WeatherSky } from "@/components/weather-sky";
 import { useAuth } from "@/lib/auth-context";
 import {
   buriedProgress,
@@ -13,12 +16,12 @@ import {
   type Capsule,
 } from "@/lib/capsules";
 import { db } from "@/lib/firebase";
+import { parseWeatherFromUnknown } from "@/lib/kma";
+import { parseCapsuleMood } from "@/lib/capsule-mood";
 
 type CapsulePageProps = {
   params: Promise<{ id: string }>;
 };
-
-const isDev = process.env.NODE_ENV === "development";
 
 function CountdownCell({ value, label }: { value: number; label: string }) {
   return (
@@ -38,7 +41,6 @@ export default function CapsulePage({ params }: CapsulePageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [now, setNow] = useState(() => new Date());
-  const [peeking, setPeeking] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -98,6 +100,8 @@ export default function CapsulePage({ params }: CapsulePageProps) {
             createdAt: toDate(
               data.createdAt as Timestamp | Date | string | null,
             ),
+            weather: parseWeatherFromUnknown(data.weather),
+            mood: parseCapsuleMood(data.mood),
           });
         }
       } catch (nextError) {
@@ -140,22 +144,40 @@ export default function CapsulePage({ params }: CapsulePageProps) {
   }
 
   const unlocked = isCapsuleOpen(capsule.openAt, now);
-  const revealed = unlocked || peeking;
   const mine = user?.uid === capsule.uid;
   const countdown = countdownParts(capsule.openAt, now);
   const progress = buriedProgress(capsule.createdAt, capsule.openAt, now);
 
   return (
-    <main className="mx-auto w-full max-w-2xl flex-1 px-6 py-10">
+    <main className="relative min-h-[calc(100vh-4.5rem)] flex-1 overflow-hidden">
+      <WeatherSky weather={capsule.weather} />
+      <div className="relative z-10 mx-auto w-full max-w-2xl px-6 py-10">
       <Link
         href="/dashboard"
-        className="text-sm text-slate-400 transition hover:text-slate-600"
+        className="text-sm text-white/80 transition hover:text-white"
       >
         ← 캡슐 보관함
       </Link>
 
       <article className="mt-6 overflow-hidden rounded-[2rem] border border-white/80 bg-white/85 shadow-sm shadow-sky-100/60">
-        <header className="bg-gradient-to-br from-sky-100/80 via-white to-rose-100/70 px-8 py-10 text-center">
+        <header
+          className="px-8 py-10 text-center"
+          style={{
+            background: capsule.mood
+              ? `linear-gradient(160deg, ${capsule.mood.accent} 0%, ${capsule.mood.primary}33 55%, ${capsule.mood.secondary}55 100%)`
+              : undefined,
+          }}
+        >
+          {capsule.mood ? (
+            <div className="mb-4 flex justify-center">
+              <CapsuleVisual
+                mood={capsule.mood}
+                weather={capsule.weather}
+                size={140}
+                glow={unlocked}
+              />
+            </div>
+          ) : null}
           <div className="flex flex-wrap items-center justify-center gap-2">
             <span
               className={`rounded-full px-3 py-1 text-xs font-medium ${
@@ -180,18 +202,29 @@ export default function CapsulePage({ params }: CapsulePageProps) {
           <p className="mt-4 text-sm text-slate-500">
             열람일 {formatCapsuleDate(capsule.openAt)}
           </p>
+          <BuriedWeather weather={capsule.weather} />
+          {capsule.mood?.keywords.length ? (
+            <div className="mt-5 flex flex-wrap justify-center gap-2">
+              {capsule.mood.keywords.map((keyword) => (
+                <span
+                  key={keyword}
+                  className="rounded-full bg-white/70 px-3 py-1 text-xs font-medium text-slate-600"
+                >
+                  #{keyword}
+                </span>
+              ))}
+            </div>
+          ) : null}
         </header>
 
         <div className="px-8 py-10">
-          {revealed ? (
+          {unlocked ? (
             <>
-              {peeking && !unlocked ? (
-                <p className="mb-6 rounded-2xl bg-slate-100 px-4 py-3 text-center text-xs text-slate-500">
-                  개발 모드 미리보기 — 실제 사용자에게는 열람일 전까지 보이지
-                  않습니다
+              {capsule.mood?.phrase ? (
+                <p className="mb-6 text-center text-base font-medium text-slate-600">
+                  “{capsule.mood.phrase}”
                 </p>
               ) : null}
-
               <p className="whitespace-pre-wrap text-base leading-relaxed text-slate-700">
                 {capsule.letter}
               </p>
@@ -254,20 +287,11 @@ export default function CapsulePage({ params }: CapsulePageProps) {
                   묻은 날 {formatCapsuleDate(capsule.createdAt, "기록 없음")}
                 </span>
               </div>
-
-              {isDev ? (
-                <button
-                  type="button"
-                  onClick={() => setPeeking(true)}
-                  className="mt-10 rounded-full border border-dashed border-slate-300 px-4 py-2 text-xs text-slate-400 opacity-40 transition hover:opacity-100"
-                >
-                  바로보기 (개발용)
-                </button>
-              ) : null}
             </div>
           )}
         </div>
       </article>
+      </div>
     </main>
   );
 }
